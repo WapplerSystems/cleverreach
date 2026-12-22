@@ -34,6 +34,12 @@ jobs:
           VERSION="${{ inputs.version || github.ref_name }}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout the tag
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: refs/tags/${{ steps.version.outputs.version }}
+          persist-credentials: false
+
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -51,6 +57,5 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           tailor ter:publish \
-            --artefact "${REPOSITORY_URL}/archive/${VERSION}.zip" \
             --comment "Released version ${VERSION} of EXT:${TYPO3_EXTENSION_KEY}. See ${REPOSITORY_URL}/releases/tag/${VERSION} for details." \
             "${VERSION}"
